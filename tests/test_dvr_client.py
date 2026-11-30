@@ -1,5 +1,6 @@
 from datetime import date, datetime
 
+import httpx
 import pytest
 
 from dvrbridge.dvr import DvrAuthError, DvrError
@@ -41,12 +42,35 @@ async def test_bad_password_raises_and_does_not_loop(make_client, fake_dvr):
 
 
 async def test_relogin_on_401(make_client, fake_dvr):
+    fake_dvr.expired_status = 401
     c = make_client()
     await c.system_info()
     fake_dvr.invalidate_sessions()
     await c.channel_info()
     assert fake_dvr.logins == 2
     await c.close()
+
+
+async def test_relogin_when_the_dvr_says_the_session_expired(make_client, fake_dvr):
+    # What the real DVR did after a reboot on 2026-11-27: HTTP 400 {"error_code": "expired"} for the old
+    # session. The client used to keep sending it (20 hours of failed polls) until it was restarted.
+    c = make_client()
+    await c.system_info()
+    fake_dvr.invalidate_sessions()                  # the DVR rebooted
+    await c.channel_info()
+    assert fake_dvr.logins == 2
+    fake_dvr.invalidate_sessions()
+    await c.call("/API/Login/Heartbeat")            # the heartbeat recovers too
+    assert fake_dvr.logins == 3
+    await c.close()
+
+
+async def test_other_http_400_is_not_mistaken_for_an_expired_session(make_client, fake_dvr):
+    from dvrbridge.dvr.client import _session_expired
+    assert not _session_expired(httpx.Response(400, json={"error_code": "param_error"}))
+    assert not _session_expired(httpx.Response(400, content=b"not json"))
+    assert not _session_expired(httpx.Response(400, json=["expired"]))
+    assert _session_expired(httpx.Response(400, json={"version": "1.0", "error_code": "expired"}))
 
 
 async def test_no_heartbeat_triggers_heartbeat_then_retry(make_client, fake_dvr):

@@ -133,6 +133,18 @@ def build_digest_header(
     return "Digest " + ",".join(parts)
 
 
+def _session_expired(r: httpx.Response) -> bool:
+    """The DVR forgot our session (e.g. it rebooted): it answers HTTP 400 {"error_code": "expired"},
+    not 401, so without this the client kept sending the dead session until it was restarted."""
+    if r.status_code != 400:
+        return False
+    try:
+        doc = r.json()
+    except ValueError:
+        return False
+    return isinstance(doc, dict) and doc.get("error_code") == "expired"
+
+
 class DvrClient:
     def __init__(
         self,
@@ -237,7 +249,7 @@ class DvrClient:
             if self._session is None:
                 await self._login()
             r = await self._post_raw(path, body, self._auth_headers())
-            if r.status_code == 401:
+            if r.status_code == 401 or _session_expired(r):
                 self._session = None
                 if attempt == 1:
                     continue

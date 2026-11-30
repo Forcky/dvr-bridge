@@ -6,6 +6,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
+- After the DVR restarted, DVR Bridge kept using its old session until it was itself restarted (status,
+  recordings search and camera names failed meanwhile). The DVR refuses a forgotten session with HTTP 400
+  `"error_code": "expired"` rather than 401; that now triggers a fresh login like a 401 does.
 - Users page with proxy or single sign-on logins: it now says where people are added (and which group
   makes someone an admin) instead of silently hiding the add form; the role of an account whose role comes
   from an admin group can no longer be changed here, because the next login put it back; proxy users show
