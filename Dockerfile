@@ -13,7 +13,7 @@ ADD --checksum=sha256:af416f22b21a24ab83b8d78642190b4932ae695b4e386853f11d1b0319
 
 FROM go2rtc-${TARGETARCH} AS go2rtc
 
-FROM python:3.13-slim-bookworm@sha256:a5a7017efc5969e00ae2b91c8eb0631049a569652aa4ffc4501769049ae45c72 AS base
+FROM python:3.15-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c AS base
 COPY --from=go2rtc /go2rtc /usr/local/bin/go2rtc
 COPY --from=mwader/static-ffmpeg:7.1@sha256:a8090df5f5608daef387e1b2e93b98aaacb4d92153ad904e7d715c725724fca4 /ffmpeg /usr/local/bin/ffmpeg
 
