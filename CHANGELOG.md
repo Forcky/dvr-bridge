@@ -5,6 +5,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- The image now applies Debian's security updates when it is built, on top of a newer pinned python base
+  (glibc, util-linux, PAM, zlib, zstd fixes). Before, the base was pinned by digest, so rebuilding,
+  even with `--pull`, kept the same old OS packages.
+- The runtime image no longer contains pip. The app never uses it, and its bundled copies of urllib3,
+  msgpack and setuptools showed up in image scans as vulnerable app libraries.
+
 ### Fixed
 - After the DVR restarted, DVR Bridge kept using its old session until it was itself restarted (status,
   recordings search and camera names failed meanwhile). The DVR refuses a forgotten session with HTTP 400
