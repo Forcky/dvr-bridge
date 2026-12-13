@@ -12,6 +12,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The runtime image no longer contains pip. The app never uses it, and its bundled copies of urllib3,
   msgpack and setuptools showed up in image scans as vulnerable app libraries.
 
+### Changed
+- The image now runs Python 3.15 (was 3.13), still on Debian bookworm slim, and its Python packages
+  are updated: FastAPI 0.165.2, httpx 0.29.0, uvicorn 0.55.0, idna 3.21, opentelemetry-api 1.46.1.
+
 ### Fixed
 - After the DVR restarted, DVR Bridge kept using its old session until it was itself restarted (status,
   recordings search and camera names failed meanwhile). The DVR refuses a forgotten session with HTTP 400

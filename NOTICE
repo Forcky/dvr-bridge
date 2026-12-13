@@ -19,7 +19,7 @@ FFmpeg 7.1 (static build by mwader/static-ffmpeg) - GNU General Public License v
   https://github.com/wader/static-ffmpeg (tag 7.1), including the sources of the libraries it
   links. DVR Bridge runs ffmpeg as a separate program; it does not link against it.
 
-Python 3.13 (PSF License) and Debian bookworm packages from the official python:3.13-slim image.
+Python 3.15 (PSF License) and Debian bookworm packages from the official python:3.15-slim-bookworm image.
 
 Python packages (see requirements.txt for exact versions):
   FastAPI (MIT), Starlette (BSD-3-Clause), uvicorn (BSD-3-Clause), httpx and httpcore

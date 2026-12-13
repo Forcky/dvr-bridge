@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Builds for linux/amd64 and linux/arm64. Everything third-party is pinned: python 3.13 (bookworm
+# Builds for linux/amd64 and linux/arm64. Everything third-party is pinned: python 3.15 (bookworm
 # slim) and static ffmpeg 7.1 by multi-arch index digest, go2rtc 1.9.15 by per-architecture sha256.
 # The one exception is Debian's security updates, applied at build time (see the base stage), so a
 # rebuild picks up OS fixes released after the pinned python image was published.
@@ -15,7 +15,7 @@ ADD --checksum=sha256:af416f22b21a24ab83b8d78642190b4932ae695b4e386853f11d1b0319
 
 FROM go2rtc-${TARGETARCH} AS go2rtc
 
-FROM python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3 AS base
+FROM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc AS base
 RUN apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
@@ -52,7 +52,7 @@ ENV DVRBRIDGE_BUILD_REVISION=${REVISION}
 # pip only installs the pins above. It carries its own copies of urllib3, msgpack and setuptools, which
 # image scanners report as the app's, and the running app never uses it, so the runtime image drops it.
 RUN python -m pip uninstall -y pip \
- && rm -rf /usr/local/lib/python3.13/ensurepip/_bundled
+ && rm -rf /usr/local/lib/python3.*/ensurepip/_bundled
 USER 10001:10001
 VOLUME /data
 EXPOSE 8099
