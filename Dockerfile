@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 # Builds for linux/amd64 and linux/arm64. Everything third-party is pinned: python 3.13 (bookworm
 # slim) and static ffmpeg 7.1 by multi-arch index digest, go2rtc 1.9.15 by per-architecture sha256.
+# The one exception is Debian's security updates, applied at build time (see the base stage), so a
+# rebuild picks up OS fixes released after the pinned python image was published.
 ARG TARGETARCH
 
 FROM scratch AS go2rtc-amd64
@@ -13,7 +15,10 @@ ADD --checksum=sha256:af416f22b21a24ab83b8d78642190b4932ae695b4e386853f11d1b0319
 
 FROM go2rtc-${TARGETARCH} AS go2rtc
 
-FROM python:3.13-slim-bookworm@sha256:a5a7017efc5969e00ae2b91c8eb0631049a569652aa4ffc4501769049ae45c72 AS base
+FROM python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3 AS base
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 COPY --from=go2rtc /go2rtc /usr/local/bin/go2rtc
 COPY --from=mwader/static-ffmpeg:7.1@sha256:a8090df5f5608daef387e1b2e93b98aaacb4d92153ad904e7d715c725724fca4 /ffmpeg /usr/local/bin/ffmpeg
 
@@ -44,6 +49,10 @@ LABEL org.opencontainers.image.title="DVR Bridge" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 ENV DVRBRIDGE_BUILD_REVISION=${REVISION}
+# pip only installs the pins above. It carries its own copies of urllib3, msgpack and setuptools, which
+# image scanners report as the app's, and the running app never uses it, so the runtime image drops it.
+RUN python -m pip uninstall -y pip \
+ && rm -rf /usr/local/lib/python3.13/ensurepip/_bundled
 USER 10001:10001
 VOLUME /data
 EXPOSE 8099
