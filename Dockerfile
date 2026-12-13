@@ -15,7 +15,7 @@ ADD --checksum=sha256:af416f22b21a24ab83b8d78642190b4932ae695b4e386853f11d1b0319
 
 FROM go2rtc-${TARGETARCH} AS go2rtc
 
-FROM python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3 AS base
+FROM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc AS base
 RUN apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
