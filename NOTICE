@@ -10,7 +10,7 @@ behaviour for interoperability.
 Third-party components in the Docker image
 ------------------------------------------
 
-go2rtc 1.9.15 - MIT License - https://github.com/AlexxIT/go2rtc
+go2rtc 1.11.0 - MIT License - https://github.com/AlexxIT/go2rtc
   Downloaded as a release binary at build time and verified by SHA-256 (see Dockerfile).
 
 FFmpeg 7.1 (static build by mwader/static-ffmpeg) - GNU General Public License v3 or later

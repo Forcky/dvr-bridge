@@ -1,17 +1,17 @@
 # syntax=docker/dockerfile:1
 # Builds for linux/amd64 and linux/arm64. Everything third-party is pinned: python 3.15 (bookworm
-# slim) and static ffmpeg 7.1 by multi-arch index digest, go2rtc 1.9.15 by per-architecture sha256.
+# slim) and static ffmpeg 7.1 by multi-arch index digest, go2rtc 1.11.0 by per-architecture sha256.
 # The one exception is Debian's security updates, applied at build time (see the base stage), so a
 # rebuild picks up OS fixes released after the pinned python image was published.
 ARG TARGETARCH
 
 FROM scratch AS go2rtc-amd64
-ADD --checksum=sha256:20b46c6910734cb05ecefb234066f36868ff19b42ba1418a7a32e13a3e035712 --chmod=0755 \
-    https://github.com/AlexxIT/go2rtc/releases/download/v1.9.15/go2rtc_linux_amd64 /go2rtc
+ADD --checksum=sha256:1929e3f41bbb9dae76e0180a25271f019c66e291aef316e225fd044fbb51686c --chmod=0755 \
+    https://github.com/AlexxIT/go2rtc/releases/download/v1.11.0/go2rtc_linux_amd64 /go2rtc
 
 FROM scratch AS go2rtc-arm64
-ADD --checksum=sha256:af416f22b21a24ab83b8d78642190b4932ae695b4e386853f11d1b0319781763 --chmod=0755 \
-    https://github.com/AlexxIT/go2rtc/releases/download/v1.9.15/go2rtc_linux_arm64 /go2rtc
+ADD --checksum=sha256:876cb62cd9140e8bb21db02b4539d44aed5b565bc24996cb94f8b9e87ea035f0 --chmod=0755 \
+    https://github.com/AlexxIT/go2rtc/releases/download/v1.11.0/go2rtc_linux_arm64 /go2rtc
 
 FROM go2rtc-${TARGETARCH} AS go2rtc
 

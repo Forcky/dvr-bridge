@@ -15,6 +15,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ### Changed
 - The image now runs Python 3.15 (was 3.13), still on Debian bookworm slim, and its Python packages
   are updated: FastAPI 0.165.2, httpx 0.29.0, uvicorn 0.55.0, idna 3.21, opentelemetry-api 1.46.1.
+- The bundled go2rtc (live view) is updated from 1.9.15 to 1.11.0, which includes fixes for reading cameras
+  over RTSP (reconnects, H.264 and H.265 handling) and for crashes on malformed camera data.
 
 ### Fixed
 - After the DVR restarted, DVR Bridge kept using its old session until it was itself restarted (status,
