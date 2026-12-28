@@ -385,7 +385,7 @@ def create_app(
         sess = None
         try:
             sess = await provider.open_session(channel, start, end, stream)
-            fps, source = await prime(sess)
+            fps, codec, source = await prime(sess)
         except PlaybackNotImplemented as e:
             return JSONResponse({"error": "not_implemented", "detail": str(e)}, status_code=501)
         except PlaybackBusy:
@@ -410,7 +410,7 @@ def create_app(
 
         async def body():
             try:
-                async for chunk in remux_to_fmp4(source, fps):
+                async for chunk in remux_to_fmp4(source, fps, codec):
                     provider.stats.bytes_streamed += len(chunk)
                     yield chunk
             finally:

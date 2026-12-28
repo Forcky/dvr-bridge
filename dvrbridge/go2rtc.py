@@ -30,7 +30,10 @@ def rtsp_url(s: Settings, channel: int, kind: str) -> str:
     u = quote(s.dvr_user, safe="")
     p = quote(s.dvr_password, safe="")
     # '#media=video' drops the audio track (MSE cannot play G.711 anyway).
-    return f"rtsp://{u}:{p}@{s.dvr_host}:{s.rtsp_port}/ch{channel:02d}/{STREAM_KINDS[kind]}#media=video"
+    # '#backchannel=0' stops go2rtc offering ONVIF two-way audio in its SETUP: some RaySharp
+    # DVRs (e.g. Swann DVR8-4580G) answer that with an immediate EOF and never stream. The
+    # backchannel is never used here, so turning it off is safe on every device.
+    return f"rtsp://{u}:{p}@{s.dvr_host}:{s.rtsp_port}/ch{channel:02d}/{STREAM_KINDS[kind]}#media=video#backchannel=0"
 
 
 def build_config(s: Settings) -> str:
