@@ -122,7 +122,7 @@ def render_metrics(s: Snapshot) -> str:
         lab = ",".join(f'{k}="{_esc(str(v))}"' for k, v in labels.items())
         out.append(f"{metric_name}{{{lab}}} {value}" if lab else f"{metric_name} {value}")
 
-    metric("dvr_up", "1 if the last poll of the DVR API succeeded.")
+    metric("dvr_up", "Whether the last poll of the DVR API succeeded (1) or not (0).")
     sample("dvr_up", int(s.up))
     metric("dvr_last_success_age_seconds", "Seconds since the last successful DVR API call (-1 if never).")
     sample("dvr_last_success_age_seconds", -1 if s.last_success_age is None else round(s.last_success_age, 1))

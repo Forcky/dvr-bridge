@@ -134,15 +134,16 @@ def build_digest_header(
 
 
 def _session_expired(r: httpx.Response) -> bool:
-    """The DVR forgot our session (e.g. it rebooted): it answers HTTP 400 {"error_code": "expired"},
-    not 401, so without this the client kept sending the dead session until it was restarted."""
+    """The DVR dropped our session: it answers HTTP 400, not 401, with {"error_code": "expired"} when it
+    forgot the session (e.g. it rebooted) or "no_heartbeat" when heartbeats stopped for a while (e.g. the
+    network was down). Without this the client kept sending the dead session until it was restarted."""
     if r.status_code != 400:
         return False
     try:
         doc = r.json()
     except ValueError:
         return False
-    return isinstance(doc, dict) and doc.get("error_code") == "expired"
+    return isinstance(doc, dict) and doc.get("error_code") in ("expired", "no_heartbeat")
 
 
 class DvrClient:

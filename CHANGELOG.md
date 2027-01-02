@@ -22,6 +22,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - After the DVR restarted, DVR Bridge kept using its old session until it was itself restarted (status,
   recordings search and camera names failed meanwhile). The DVR refuses a forgotten session with HTTP 400
   `"error_code": "expired"` rather than 401; that now triggers a fresh login like a 401 does.
+- The same after a network interruption of about a minute: the DVR then answers HTTP 400
+  `"error_code": "no_heartbeat"` to every call, which now also triggers a fresh login.
+- Live view showed no cameras on some RaySharp DVRs (seen on the DVR8-4580V) with go2rtc 1.11.0, because
+  the DVR hangs up when go2rtc asks for two-way audio. DVR Bridge never used that and no longer asks.
+- The description of the `dvr_up` metric contained the text `dvr_up 1`, so a monitor looking for that text
+  in `/metrics` passed while the DVR was unreachable.
 - Users page with proxy or single sign-on logins: it now says where people are added (and which group
   makes someone an admin) instead of silently hiding the add form; the role of an account whose role comes
   from an admin group can no longer be changed here, because the next login put it back; proxy users show
