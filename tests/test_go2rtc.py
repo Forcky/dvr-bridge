@@ -15,7 +15,7 @@ def test_config_has_16_streams_and_valid_yaml():
     assert len(cfg["streams"]) == 16
     assert cfg["streams"]["ch1_main"].startswith("rtsp://admin:p%40ss%2Fw%3Ard@192.0.2.10:554/ch01/0")
     assert "/ch08/1" in cfg["streams"]["ch8_sub"]
-    assert cfg["streams"]["ch3_sub"].endswith("#media=video")
+    assert cfg["streams"]["ch3_sub"].endswith("#media=video#backchannel=0")
 
 
 def test_only_localhost_api_and_other_listeners_off():

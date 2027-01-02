@@ -65,6 +65,21 @@ async def test_relogin_when_the_dvr_says_the_session_expired(make_client, fake_d
     await c.close()
 
 
+async def test_relogin_when_the_dvr_dropped_the_session_for_missed_heartbeats(make_client, fake_dvr):
+    # What the real DVR did after a minute without network on 2026-12-30: HTTP 400 {"error_code":
+    # "no_heartbeat"} for every call, the heartbeat included, until the client logged in again.
+    fake_dvr.expired_code = "no_heartbeat"
+    c = make_client()
+    await c.system_info()
+    fake_dvr.invalidate_sessions()
+    await c.call("/API/Login/Heartbeat")
+    assert fake_dvr.logins == 2
+    fake_dvr.invalidate_sessions()
+    await c.channel_info()
+    assert fake_dvr.logins == 3
+    await c.close()
+
+
 async def test_other_http_400_is_not_mistaken_for_an_expired_session(make_client, fake_dvr):
     from dvrbridge.dvr.client import _session_expired
     assert not _session_expired(httpx.Response(400, json={"error_code": "param_error"}))

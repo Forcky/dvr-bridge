@@ -72,6 +72,7 @@ class FakeDvr:
         # How an unknown session is refused: the DVR8-4580V answers 400 {"error_code": "expired"};
         # 401 is kept for firmware that does it the textbook way.
         self.expired_status = 400
+        self.expired_code = "expired"
         self.app = Starlette(routes=[Route("/{path:path}", self.handle, methods=["POST"])])
 
     def transport(self) -> httpx.ASGITransport:
@@ -119,7 +120,7 @@ class FakeDvr:
         sid = m.group(1) if m else None
         if sid not in self.sessions or request.headers.get("x-csrftoken") != self.sessions[sid]:
             if self.expired_status == 400:
-                return JSONResponse({"version": "1.0", "error_code": "expired"}, status_code=400)
+                return JSONResponse({"version": "1.0", "error_code": self.expired_code}, status_code=400)
             return Response(status_code=401)
         self.calls.append((path, body))
         if path == "/API/Login/Heartbeat":

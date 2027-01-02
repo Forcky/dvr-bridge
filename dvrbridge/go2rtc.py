@@ -29,8 +29,9 @@ def stream_name(channel: int, kind: str) -> str:
 def rtsp_url(s: Settings, channel: int, kind: str) -> str:
     u = quote(s.dvr_user, safe="")
     p = quote(s.dvr_password, safe="")
-    # '#media=video' drops the audio track (MSE cannot play G.711 anyway).
-    return f"rtsp://{u}:{p}@{s.dvr_host}:{s.rtsp_port}/ch{channel:02d}/{STREAM_KINDS[kind]}#media=video"
+    # '#media=video' drops the audio track (MSE cannot play G.711 anyway). '#backchannel=0' stops go2rtc
+    # asking for two-way audio: RaySharp DVRs hang up on that, and every stream fails with EOF.
+    return f"rtsp://{u}:{p}@{s.dvr_host}:{s.rtsp_port}/ch{channel:02d}/{STREAM_KINDS[kind]}#media=video#backchannel=0"
 
 
 def build_config(s: Settings) -> str:
